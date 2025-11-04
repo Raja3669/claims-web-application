@@ -1,0 +1,135 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ClaimsApplication</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ClaimsApplication.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/internal.bootstrap.5.3.0.css"/>
+    @* <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> *@
+    <style>
+        /* Apply box-sizing to all elements */
+        * {
+            box-sizing: border-box;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000; /* Ensure it stays above other content */
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px; /* Set a fixed width for the sidebar */
+            background-color: #f4f4f4;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            height: calc(100vh - 56px); /* Adjust for navbar height */
+            position: fixed;
+            top: 56px; /* Below the navbar */
+            left: 0;
+            z-index: 900;
+            overflow-y: auto; /* Add vertical scrolling if needed */
+        }
+
+            .sidebar ul {
+                list-style-type: none;
+                padding: 0;
+            }
+
+            .sidebar li {
+                padding: 10px 0;
+            }
+
+            .sidebar a {
+                text-decoration: none;
+                color: #333;
+            }
+
+                .sidebar a:hover {
+                    color: #007bff;
+                }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* Ensures footer stays at the bottom */
+            overflow-x: hidden; /* Prevent horizontal scrolling */
+        }
+
+        .main-content {
+            flex: 1; /* Allows main content to take available space */
+            margin-left: 240px; /* Leave space for the sidebar */
+            padding: 20px;
+            margin-top: 70px; /* Leave space for the navbar */
+            overflow-x: hidden; /* Prevent horizontal scrolling */
+        }
+
+        footer {
+            margin-left: 240px; /* Align footer with the main content */
+            width: calc(100% - 240px); /* Align footer width */
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ClaimsApplication</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center">
+                        <span class="navbar-text me-3 text-dark">
+                            Venkata Rajesh Kotapati
+                        </span>
+                        @* <a asp-controller="Account" asp-action="Logout">Logout</a> *@
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="sidebar">
+        <ul>
+            <li><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+            <li><a href="#">Claims search</a></li>
+            <li><a asp-controller="Claims" asp-action="Index">Duplicate Claims</a></li>
+            <li><a href="#">Data Issue claims</a></li>
+            <li><a href="#">Processed Claims</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2025 - Rajesh Web Services - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

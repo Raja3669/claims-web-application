@@ -1,0 +1,177 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+<h3>DuplicateClaims</h3>
+<style>
+    /* Modal styling adjustments */
+    .modal-dialog-centered {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    .modal-dialog {
+        max-width: 60%; /* Adjust width as needed */
+        margin: auto;
+    }
+
+    .modal-content {
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Table container */
+    .table-responsive {
+        padding: 20px;
+        overflow-x: auto;
+        background-color: #ffffff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<div>
+    <div class="container mt-4">
+        <!-- Filters Section -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <span>Source Filename:</span>
+                <select id="filterSourceFileName" class="form-select" aria-label="Filter by Source File Name">
+                    <option selected>-------------------</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <span>Claim Number</span>
+                <select id="filterClaimNumber" class="form-select" aria-label="Filter by Claim Number">
+                    <option selected>-------------------</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <span>Created Date:</span>
+                <input type="date" id="filterCreatedDate" class="form-control" placeholder="Created Date">
+            </div>
+        </div>
+
+        <div>
+            <!-- Table Section -->
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>S.No</th>
+                            <th>Source File Name</th>
+                            <th>Infra Event Id</th>
+                            <th>Claim Number</th>
+                            <th>Claim Type</th>
+                            <th>Created Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="claimsTableBody">
+                        <!-- Dynamic row generation here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Section -->
+            <div class="d-flex justify-content-between mt-3">
+                <button id="prevPageBtn" class="btn btn-secondary">Previous</button>
+                <span id="pageIndicator"></span>
+                <button id="nextPageBtn" class="btn btn-secondary">Next</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Claim Details -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailModalLabel">Claim Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul id="detailsList">
+                    <!-- Detailed data will populate here -->
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script> *@
+<script src="~/js/cdnjs.cloudflare.5.3.0.bootstrap.bundle.js"></script>
+
+<script>
+    const mainList = @Html.Raw(Json.Serialize(ViewBag.DuplicateClaimsMainList));
+    const detailList = @Html.Raw(Json.Serialize(ViewBag.DuplicateClaimsDetailList));
+
+    let currentPage = 1;
+    const rowsPerPage = 10;
+
+    function populateTable() {
+        const tableBody = document.getElementById("claimsTableBody");
+        tableBody.innerHTML = "";
+        const pageData = mainList.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage);
+        pageData.forEach((item, index) => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${item.sourceFileName}</td>
+                    <td>${item.infraEventId}</td>
+                    <td>${item.claimNumber}</td>
+                    <td>${item.claimType}</td>
+                    <td>${item.createdDate}</td>
+                    <td><button class="btn btn-primary btn-sm" onclick="viewDetail('${item.claimNumber}')">View Detail</button></td>
+                `;
+            tableBody.appendChild(row);
+        });
+        document.getElementById("pageIndicator").textContent = `Page ${currentPage}`;
+    }
+
+    function nextPage() {
+        if ((currentPage * rowsPerPage) < mainList.length) {
+            currentPage++;
+            populateTable();
+        }
+    }
+
+    function prevPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            populateTable();
+        }
+    }
+
+    function viewDetail(claimNumber) {
+        const detail = detailList.find(d => d.claimNumber === claimNumber);
+        const detailsList = document.getElementById("detailsList");
+        detailsList.innerHTML = `
+                <li><strong>Source File Name:</strong> ${detail.sourceFileName}</li>
+                <li><strong>Infra Event Id:</strong> ${detail.infraEventId}</li>
+                <li><strong>Claim Type:</strong> ${detail.claimType}</li>
+                <li><strong>Created Date:</strong> ${detail.createdDate}</li>
+                <li><strong>Updated Date:</strong> ${detail.updatedDate}</li>
+                <li><strong>RecType:</strong> ${detail.recType}</li>
+                <li><strong>Claimmst:</strong> ${detail.claimmst}</li>
+                <li><strong>Charge Code:</strong> ${detail.chargeCode}</li>
+            `;
+        const detailModal = new bootstrap.Modal(document.getElementById("detailModal"));
+        detailModal.show();
+    }
+
+    document.getElementById("nextPageBtn").addEventListener("click", nextPage);
+    document.getElementById("prevPageBtn").addEventListener("click", prevPage);
+
+    populateTable();
+</script>

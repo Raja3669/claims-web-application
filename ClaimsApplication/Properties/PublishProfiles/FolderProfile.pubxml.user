@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121.
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>C:\inetpub\wwwroot\ClaimsApp</_PublishTargetUrl>
+    <History>True|2025-01-02T23:55:42.9203333Z||;False|2025-01-02T17:54:40.1022651-06:00||;False|2025-01-02T17:54:18.1804941-06:00||;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+</Project>
